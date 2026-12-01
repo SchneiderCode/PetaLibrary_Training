@@ -272,22 +272,41 @@ flowchart TD
 
 Before getting into the details of the different PetaLibrary tiers or various data transfer tools, it is important to understand the different roles that govern access to the allocation. Those roles are the owner, the technical contact, and the billing contact. 
 
-**Owner**
+<!-- TODO - Consider converting into a table -->
 
-Every PetaLibrary allocation must have one owner. The owner is permitted to make any changes to the allocation, including file permissions, allocation size, and deletion of data. 
-The owner is also responsible for furnishing payment for PetaLibrary expenses. An optional technical contact and billing contact may also be defined.
-These contacts are treated as delegates of the allocation owner for normal or regular operation.  
+---
 
-**Billing & Technical Contacts**
+<section>
+#### Owner - Required 
+* Holds full authority over all allocation changes, including file permissions, storage size, and data deletion.
+* Takes sole responsibility for PetaLibrary expenses and payments.
+* Serves as the only role authorized to designate a new owner or close an allocation.
+* Can appoint Technical and Billing contacts to act as delegates for normal operations.
+* **Recommended Assignee**: PI, Faculty Advisor, or Researcher
+</section>
 
-PetaLibrary allocation may have one or more billing contacts and/or technical contacts. They may speak on behalf of the owner of an allocation, making any change that an owner would, except designating a new owner. The key difference between the two is that only Billing Contacts are included messaging related to billing (e.g. annual invoices for allocation rewewals) 
+---
+
+<section>
+#### Technical Contact - Optional
+* Authorized to make almost any operational change that the owner can make, except for closing an allocation or designating a new owner.
+* Excluded from billing-related communications.
+* **Recommended Assignee**: Lab Manager, Lead Graduate Student
+</section>
+
+---
+
+<section>
+#### Billing Contact - Optional
+* Shares the exact same operational permissions as the Technical Contact.
+* Receives all billing-related messaging, such as annual invoices and renewal notices.
+* **Recommended Assignee**: Department Accountant or SpeedType Manager 
+</section>
+
+---
 
 > [!IMPORTANT]
-> In most cases, PetaLibrary allocation owners are principal investigators (PI). While student researchers may be listed as the owner of an allocation, we strongly advise against this. If a student owner graduates, future changes to the allocation can become complicated. 
-> We recommend the following assignees for each role 
-> * *Owner*: PI, Faculty Advisor, or Researcher
-> * *Technical Contact*: Lab Manager, Lead Graduate Student 
-> * *Billing Contact*: Department Accountant or SpeedType manager 
+> We strongly advise against listing students as allocation Owners, as their graduation complicates future allocation management.
 
 
 ---
@@ -303,24 +322,28 @@ PetaLibrary allocation may have one or more billing contacts and/or technical co
 
 <div style="width:40%; border: solid black 1px; padding:10px; border-radius: 15px; float:left; margin: 15px 2.5%;" >
 
-Which of the following actions can **ONLY** be performed by the Owner of a PetaLibrary allocation?
+Who is the recommended owner of a PetaLibrary Allocation?
 
-[( )] Adding new users to the allocation's access group
-[( )] Requesting a storage quota increase
-[(X)] Designating a new Owner
-[( )] Modifying file permissions
+[( )] Lead Graduate Student
+[(X)] Primary Investigator (PI)
+[( )] Department's SpeedType Manager
+[( )] No one, the "owner" is an optional role
 <script>
 let response = ""
 
-if ("@input" === "2") {
-  response = "<b>Correct!</b> <br> While Technical and Billing contacts can speak on behalf of the owner for normal operations, only the current Owner can designate a new Owner. <br> <br>"
-} else if("@input" === "0" || "@input" === "1" || "@input" === "3"){
-  response = "<b>Not Quite.</b> <br> Technical and Billing contacts act as delegates and are authorized to perform standard operations like modifying permissions or requesting quota increases. <br> <br>"
+if("@input" === "0" ){
+  response = "<b>Not Quite.</b> <br> We recommend assigning Graduate Students and Lab Managers as Technical Contacts, which authorizes them to perform routine operations like modifying permissions or requesting quota increases but leaves final authority of the allocation with its owner. <br> <br>"
+} else if ("@input" === "1") {
+  response = "<b>Correct!</b> <br> Because only the allocation's owner may close an allocation or transfer ownership, we highly recommend assigning this role to the PI or another full time researcher. <br> <br>"
+} else if("@input" === "2"){
+  response = "<b>Not Quite.</b> <br> We recommend listing SpeedType managers as a Billing Contact, which ensures they are included in billing communications and authorizes them to handle common billing tasks (e.g. updating the allocation's SpeedType).  <br> <br>"
+} else if("@input" === "3"){
+  response = "<b>Not Quite.</b> <br> All allocations must have a designated owner. Only the Billing Contact and Technical Contact roles are optional. <br> <br>"
 }
 
 document.getElementById("roles_question_responses").innerHTML = response
 
-if ("@input" === "2") {
+if ("@input" === "1") {
   let currentDate = new Date();
   sendData({username: user_name, email: user_email, course:"PETALIBRARY_SCORES", question:"ROLES_OWNERSHIP", value: currentDate.toLocaleString()})
   send.lia("true")
@@ -352,29 +375,28 @@ if ("@input" === "2") {
 *************
 Active Tier 
 
-PetaLibrary active allocations are the most performant PetaLibrary tier (please note that performant is a relative term – our parallel scratch filesystem will outperform any PetaLibrary tier). The underlying hardware is configured to be suitable for direct compute access, and as such is accessible from all compute environments (Alpine, Blanca, Open OnDemand). 
-
+The most performant PetaLibrary tier, designed for direct access from all compute environments (Alpine, Blanca, and Open OnDemand). *Note: The parallel scratch filesystem is still faster for active job I/O.* 
 *************
 
         {{2}}
 *************
 Archive Tier
 
-PetaLibrary archive allocations are configured to maximize data integrity over performance. As such, archive allocations are not accessible from compute nodes, but can be accessed interactively on login nodes.
+PetaLibrary archive allocations are configured to maximize data integrity over performance. As such, archive allocations are not accessible from compute nodes, but can be accessed via common [data transfer tools](#Data-Transfer-Tools).
 *************
 
         {{3}}
 *************
 Active + Archive Tier
 
-The PetaLibrary active+archive is a means of automatically replicating your data across our active and archive PetaLibrary tiers. With this type of allocation, you have full access to the active tier only, and we manage replicating data to the archive tier for you.
+Provides direct access to the Active tier while the system automatically replicates a copy of your data to the Archive tier in the background.
 *************
 
         {{4}}
 *************
 Archive + DR
+Provides all the benefits of the Archive tier plus an added layer of protection with monthly backups of your data to an offsite location. Data backup and restoration is fully managed by CURC.
 
-Although the Archive allocation tier is robust, all current allocations within this tier are hosted in a single location. In the event of a disaster at this location, we cannot guarantee the safety of this data. To add an extra layer of protection, we offer the Archive + DR (Disaster Recovery) tier. The Archive + DR tier offers the same benefits as the Archive tier in addition to a monthly backup of the data to an offsite location. The backup process and any needed restoration efforts will be managed entirely by CURC staff.
 *************
 
       {{5}}
@@ -393,7 +415,11 @@ Although the Archive allocation tier is robust, all current allocations within t
 
 ### Data Recovery
 
-A PetaLibrary active or archive allocation is a single copy of your data that is not backed up. PetaLibrary can be a component of a good backup strategy, but for data that cannot be replaced, an active or archive PetaLibrary should not be the only copy. While the PetaLibrary active+archive and archive+DR (DR=disaster recovery) tiers provide additional redundancy for your data, please remember it is the sole responsiblity of the allocation onwer to ensure critical data are backed up ([PetaLibrary Terms of Service](https://www.colorado.edu/rc/resources/petalibrary/tos)). 
+**Please be aware that:**
+* It is the sole responsiblity of the allocation owner to ensure critical data are backed up ([PetaLibrary Terms of Service](https://www.colorado.edu/rc/resources/petalibrary/tos)). 
+* The PetaLibrary Active and Archive tiers only provide a single copy of your files and *do not include backups* of your data.
+* The PetaLibrary Active+Archive tier provides *local backups* of your data.
+* The Archive+DR (DR=disaster recovery) tiers provides *offsite backups* of your data.
 
 
 > [!TIP]
@@ -417,7 +443,7 @@ A PetaLibrary active or archive allocation is a single copy of your data that is
 data-solution-button="off" 
 data-text-failed="Not Quite." 
 data-text-solved="Correct! "-->
-Which PetaLibrary tier is required if you need your data to be directly accessible from the Alpine or Blanca compute nodes?
+Which PetaLibrary tier is required if you need to access your data storage from an Alpine or Blanca compute node?
 
 [(X)] Active (or Active + Archive)
 [( )] Archive
@@ -463,17 +489,17 @@ let response = ""
 
 //  Owner - Correct Answer
 if ("@input" === "0") {
-  response = "<b>Allocation Owner - Correct!</b> <br> Explanation <br> <br>"
+  response = "<b>Allocation Owner - Correct!</b> <br> As noted in the <a href=\"https://www.colorado.edu/rc/resources/petalibrary/tos\">PetaLibrary Terms of Service</a>, \"The PetaLibrary allocation owner is solely responsible for ensuring critical data are backed up.\" <br> <br>"
 } 
 
 //RC 
 if ("@input" === "1") {
-  response = "<b> Research Computing... - Not Quite.</b>  <br> Explanation <br> <br>"
+  response = "<b> Research Computing... - Not Quite.</b> <br> While RC staff are happy to answer questions and provide guidance on data backups, they are not responsible for data backups. <br> <br> As noted in the <a href=\"https://www.colorado.edu/rc/resources/petalibrary/tos\">PetaLibrary Terms of Service</a>, \"Neither Research Computing nor the University assume any responsibility for assuring the fitness of any “backup” or replication of data, including but not limited to “backup” or replication services provided as part of the PetaLibrary itself.\" <br> <br>"
 } 
 
 // No One
 if ("@input" === "2") {
-  response = "<b> No one... - Not Quite.</b> <br> Explanation <br> <br>"
+  response = "<b> No one... - Not Quite.</b> <br> Not all PetaLibrary tiers include data backups and even those that do are provided as a service, not a guarantee. <br> <br> As noted in the <a href=\"https://www.colorado.edu/rc/resources/petalibrary/tos\">PetaLibrary Terms of Service</a>, \"Neither Research Computing nor the University assume any responsibility for assuring the fitness of any “backup” or replication of data, including but not limited to “backup” or replication services provided as part of the PetaLibrary itself.\" <br> <br>"
 } 
 
 document.getElementById("data_backup_question_responses").innerHTML = response
@@ -504,10 +530,14 @@ if("@input" === "0"){
 Access to a PetaLibrary allocation is securely managed using a **Linux Access Group**. 
 
 When an allocation is created, it is assigned to either an existing RC group or a newly created one. To grant a new researcher access to the files:
+
+<!--- TODO: Convert to a diagram/flowchart --->
+
 1. The user must first create a Research Computing account.
 2. The PetaLibrary **Owner** or **Technical Contact** must submit a support ticket requesting the user be added to the Linux group.
 3. In the request, specify the name of the PetaLibrary allocation. This is especially important for users who are listed as an Owner or Technical Contact on multiple allocations. 
 
+<!--- TODO: Provide additional information on management of File Permissions --->
 > [!NOTE]
 > Individual file permissions within the allocation are still controlled by standard Linux commands (e.g. `chmod`). It is up to the allocation's users to manage file permissions, but the User Support Team can provide guidance and assistance via the [Support Request Form](https://colorado.service-now.com/req_portal?id=ucb_sc_rc_form). 
 
@@ -539,7 +569,7 @@ Depending on your workflow, there are several ways to move data in and out of yo
 
 <div style="width:40%; border: solid black 1px; padding:10px; border-radius: 15px; float:left; margin: 15px 2.5%;" >
 
-Which PetaLibrary Role has authorization to approve access to an allocation's files and directories?  
+Which PetaLibrary Role has authorization to approve access to an allocation's files and directories? (Select all that apply)  
 
 <!-- 
 data-solution-button="off" 
